@@ -187,6 +187,18 @@ test("error text that echoes the key or a token is redacted", async () => {
   assertNoLeak(system, out, err);
 });
 
+test("an error on stderr that echoes the key is redacted too", async () => {
+  const system = systemWithCredentials();
+  system.failures.set("sync", `cannot sync: ${VALUE}`);
+  const { deps, out, err } = harness(system, platforms().doFetch);
+  assert.equal(await runPut(options("--railway", "example-project"), deps), 1);
+  assert.deepEqual(err, [
+    "keydrop: bw sync: cannot sync: [redacted]",
+    "Nothing was written: no destination has the new value.",
+  ]);
+  assertNoLeak(system, out, err);
+});
+
 test("a locked vault stops before any write and says what to run", async () => {
   for (const [status, command] of [
     ["locked", "bw unlock"],
