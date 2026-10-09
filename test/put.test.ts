@@ -108,6 +108,9 @@ function assertNoLeak(system: FakeSystem, ...outputs: string[][]) {
   for (const call of system.calls) {
     for (const arg of call.args) {
       assert.ok(!arg.includes(VALUE), `the key is in the argv of ${call.command}`);
+      // bw also takes the encoded item as an argument, where the key is inside base64 JSON.
+      const decoded = Buffer.from(arg, "base64").toString("utf8");
+      assert.ok(!decoded.includes(VALUE), `the encoded key is in the argv of ${call.command}`);
     }
   }
 }
