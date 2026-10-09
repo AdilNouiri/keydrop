@@ -33,6 +33,8 @@ export async function setVercelVariable(
   const response = await doFetch(url, {
     method: "POST",
     headers: { authorization: `Bearer ${credentials.token}`, "content-type": "application/json" },
+    // UNVERIFIED: the guide's example also sends `visibility: "secret"`, a field that the
+    // OpenAPI request schema does not list; keydrop sends the schema's fields only.
     body: JSON.stringify({ key: name, value, type: "sensitive", target: target.targets }),
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });

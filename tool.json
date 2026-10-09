@@ -1,10 +1,24 @@
 {
-  "name": "template-node",
-  "category": "templates",
-  "order": 90,
-  "summary": "A starting point for a TypeScript project on Node.js 24: strict type checking with `tsc`, lint and format with Biome, `node:test` tests run directly on the `.ts` files, and CI from the shared workflow.",
+  "name": "keydrop",
+  "summary": "Stores a new API key in Bitwarden, then sets it as a variable or secret on Railway, Vercel or Cloudflare Pages, in one command that never prints the key.",
+  "runs": "On the machine, as the `keydrop` command installed with `npm link`, in a shell where the Bitwarden vault is unlocked",
+  "details": [
+    {
+      "label": "Reads",
+      "text": "The key from the clipboard or a hidden prompt; the platform tokens from Bitwarden items whose names start with `keydrop:`"
+    },
+    {
+      "label": "Writes",
+      "text": "A login item in the Bitwarden folder `API keys`, then Railway variables, Vercel sensitive variables and Cloudflare Pages secrets"
+    },
+    {
+      "label": "Dependencies",
+      "text": "The `bw` CLI and a clipboard tool; no npm package at runtime, Node.js 24 runs the TypeScript files directly"
+    }
+  ],
   "commands": [
-    "gh repo create <name> --private --template AdilNouiri/template-node --clone",
+    "keydrop put <NAME> --railway <project>/<service> --vercel <project> --dry-run",
+    "keydrop put <NAME> --cloudflare-pages <project>:preview --expires <YYYY-MM-DD>",
     "npm run check"
   ]
 }
