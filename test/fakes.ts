@@ -116,3 +116,36 @@ export class FakeSystem {
     }
   }
 }
+
+export interface Request {
+  method: string;
+  url: string;
+  headers: Record<string, string>;
+  body: unknown;
+}
+
+export type Route = (request: Request) => Response | Promise<Response>;
+
+/** A fetch that records every request and answers through the route. */
+export function fakeFetch(route: Route): { requests: Request[]; doFetch: typeof fetch } {
+  const requests: Request[] = [];
+  const doFetch: typeof fetch = async (input, init) => {
+    const text = typeof init?.body === "string" ? init.body : undefined;
+    const request: Request = {
+      method: init?.method ?? "GET",
+      url: String(input),
+      headers: Object.fromEntries(new Headers(init?.headers).entries()),
+      body: text === undefined ? undefined : JSON.parse(text),
+    };
+    requests.push(request);
+    return route(request);
+  };
+  return { requests, doFetch };
+}
+
+export function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+}
