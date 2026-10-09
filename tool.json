@@ -1,0 +1,10 @@
+{
+  "name": "template-node",
+  "category": "templates",
+  "order": 90,
+  "summary": "A starting point for a TypeScript project on Node.js 24: strict type checking with `tsc`, lint and format with Biome, `node:test` tests run directly on the `.ts` files, and CI from the shared workflow.",
+  "commands": [
+    "gh repo create <name> --private --template AdilNouiri/template-node --clone",
+    "npm run check"
+  ]
+}
