@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isDay, type PutOptions, parsePutArgs } from "../src/args.ts";
 import type { RunOptions } from "../src/process.ts";
-import { bitwardenNotes, type PutDeps, runPut } from "../src/put.ts";
+import { bitwardenNotes, expiryEntry, type PutDeps, runPut } from "../src/put.ts";
 import { FakeSystem, fakeFetch, json, type Request, type Route } from "./fakes.ts";
 
 const VALUE = "sk-example-new-0123456789abcdef";
@@ -444,5 +444,13 @@ test("--expires prints an entry in the expiry-watch format", async () => {
   assert.equal(
     entry.where,
     'Set by keydrop on 2026-10-09 in: Railway project example-project, service api, environment production: service variable EXAMPLE_KEY. Bitwarden item "EXAMPLE_KEY (railway example-project/api@production)" in the folder "API keys". Renew at https://example.com/keys. To replace it, copy the new key and run: keydrop put EXAMPLE_KEY --railway example-project/api@production --expires <new date>',
+  );
+});
+
+test("the expiry-watch entry ends a note without a period with one", () => {
+  const entry = expiryEntry({ ...options("--note", "Read-only key"), expires: "2027-10-08" }, NOW);
+  assert.equal(
+    entry.where,
+    'Stored by keydrop on 2026-10-09 in Bitwarden only. Bitwarden item "EXAMPLE_KEY" in the folder "API keys". Read-only key. To replace it, copy the new key and run: keydrop put EXAMPLE_KEY --expires <new date>',
   );
 });

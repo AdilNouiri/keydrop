@@ -69,7 +69,9 @@ export function expiryEntry(options: PutOptions & { expires: string }, now: Date
       ? `Stored by keydrop on ${day(now)} in Bitwarden only.`
       : `Set by keydrop on ${day(now)} in: ${options.targets.map((t) => describeTarget(t, options.name)).join("; ")}.`,
     `Bitwarden item "${name}" in the folder "${FOLDER}".`,
-    ...(options.note === undefined ? [] : [options.note]),
+    ...(options.note === undefined
+      ? []
+      : [/[.!?]$/.test(options.note) ? options.note : `${options.note}.`]),
     `To replace it, copy the new key and run: ${rerun.join(" ")}`,
   ];
   return { name, expires: options.expires, where: where.join(" ") };
