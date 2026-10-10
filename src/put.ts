@@ -128,8 +128,11 @@ function setTarget(
  */
 export async function runPut(options: PutOptions, deps: PutDeps): Promise<number> {
   const secrets: string[] = [];
+  // Longest first: a shorter secret replaced inside a longer one would leave the rest printed.
   const redact = (text: string) =>
-    secrets.reduce((result, secret) => result.replaceAll(secret, "[redacted]"), text);
+    [...secrets]
+      .sort((a, b) => b.length - a.length)
+      .reduce((result, secret) => result.replaceAll(secret, "[redacted]"), text);
   const out = (text: string) => deps.out(redact(text));
   const err = (text: string) => deps.err(redact(text));
   try {

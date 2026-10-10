@@ -187,6 +187,21 @@ test("error text that echoes the key or a token is redacted", async () => {
   assertNoLeak(system, out, err);
 });
 
+test("a token that contains the key is redacted whole", async () => {
+  const system = systemWithCredentials();
+  system.clipboard = `${TOKENS.cloudflare.slice(-10)}\n`;
+  const { doFetch } = platforms({
+    "api.cloudflare.com": () =>
+      json({ success: false, errors: [{ code: 1, message: `token ${TOKENS.cloudflare}` }] }, 403),
+  });
+  const { deps, out } = harness(system, doFetch);
+  assert.equal(await runPut(options("--cloudflare-pages", "example-pages"), deps), 1);
+  assert.equal(
+    out.at(-1),
+    "cloudflare-pages example-pages:production: error: Cloudflare GET: HTTP 403, 1: token [redacted]",
+  );
+});
+
 test("an error on stderr that echoes the key is redacted too", async () => {
   const system = systemWithCredentials();
   system.failures.set("sync", `cannot sync: ${VALUE}`);
