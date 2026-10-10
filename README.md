@@ -135,9 +135,12 @@ as `[redacted]`.
 ### Unlocking the vault
 
 keydrop never asks for the master password. It needs a vault that is unlocked in the current
-shell, through `BW_SESSION`:
+shell, through `BW_SESSION`. An account on Bitwarden's European server also needs
+`bw config server` before the first `bw login`
+([Bitwarden CLI](https://bitwarden.com/help/cli/)):
 
 ```sh
+bw config server https://vault.bitwarden.eu   # once, only for an account on the European server
 bw login                  # once on a machine
 bw unlock                 # asks for the master password and prints an export line
 export BW_SESSION="..."   # the line that bw unlock printed
