@@ -420,6 +420,31 @@ test("--keep-clipboard leaves the key in the clipboard", async () => {
   assert.ok(!out.includes("clipboard: cleared"));
 });
 
+test("a failed clipboard clear exits 1 and says the key is still in the clipboard", async () => {
+  const system = systemWithCredentials();
+  const { deps, out, err } = harness(system, platforms().doFetch, {
+    run: async (command, args, runOptions) =>
+      command === "wl-copy"
+        ? { code: 1, stdout: "", stderr: "" }
+        : system.run(command, args, runOptions),
+  });
+  assert.equal(await runPut(options(), deps), 1);
+  assert.deepEqual(out, ['bitwarden: ok, created "EXAMPLE_KEY" in the folder "API keys"']);
+  assert.deepEqual(err, [
+    "clipboard: error: wl-copy exited with 1; the key is still in the clipboard",
+  ]);
+  assert.equal(system.clipboard, `${VALUE}\n`);
+});
+
+test("a platform without a known clipboard tool stops with exit 2 before anything runs", async () => {
+  const system = systemWithCredentials();
+  const { deps, out, err } = harness(system, platforms().doFetch, { platform: "win32" });
+  assert.equal(await runPut(options(), deps), 2);
+  assert.deepEqual(out, []);
+  assert.deepEqual(err, ["keydrop: no clipboard command is known on win32; use --prompt"]);
+  assert.deepEqual(system.calls, []);
+});
+
 test("the Bitwarden notes say where the key is set, when it was stored and when it expires", async () => {
   assert.equal(
     bitwardenNotes(
