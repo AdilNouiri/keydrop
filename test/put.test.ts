@@ -187,6 +187,21 @@ test("error text that echoes the key or a token is redacted", async () => {
   assertNoLeak(system, out, err);
 });
 
+test("a token that contains the key is redacted whole", async () => {
+  const system = systemWithCredentials();
+  system.clipboard = `${TOKENS.cloudflare.slice(-10)}\n`;
+  const { doFetch } = platforms({
+    "api.cloudflare.com": () =>
+      json({ success: false, errors: [{ code: 1, message: `token ${TOKENS.cloudflare}` }] }, 403),
+  });
+  const { deps, out } = harness(system, doFetch);
+  assert.equal(await runPut(options("--cloudflare-pages", "example-pages"), deps), 1);
+  assert.equal(
+    out.at(-1),
+    "cloudflare-pages example-pages:production: error: Cloudflare GET: HTTP 403, 1: token [redacted]",
+  );
+});
+
 test("an error on stderr that echoes the key is redacted too", async () => {
   const system = systemWithCredentials();
   system.failures.set("sync", `cannot sync: ${VALUE}`);
@@ -403,6 +418,31 @@ test("--keep-clipboard leaves the key in the clipboard", async () => {
   assert.equal(await runPut(options("--keep-clipboard"), deps), 0);
   assert.equal(system.clipboard, `${VALUE}\n`);
   assert.ok(!out.includes("clipboard: cleared"));
+});
+
+test("a failed clipboard clear exits 1 and says the key is still in the clipboard", async () => {
+  const system = systemWithCredentials();
+  const { deps, out, err } = harness(system, platforms().doFetch, {
+    run: async (command, args, runOptions) =>
+      command === "wl-copy"
+        ? { code: 1, stdout: "", stderr: "" }
+        : system.run(command, args, runOptions),
+  });
+  assert.equal(await runPut(options(), deps), 1);
+  assert.deepEqual(out, ['bitwarden: ok, created "EXAMPLE_KEY" in the folder "API keys"']);
+  assert.deepEqual(err, [
+    "clipboard: error: wl-copy exited with 1; the key is still in the clipboard",
+  ]);
+  assert.equal(system.clipboard, `${VALUE}\n`);
+});
+
+test("a platform without a known clipboard tool stops with exit 2 before anything runs", async () => {
+  const system = systemWithCredentials();
+  const { deps, out, err } = harness(system, platforms().doFetch, { platform: "win32" });
+  assert.equal(await runPut(options(), deps), 2);
+  assert.deepEqual(out, []);
+  assert.deepEqual(err, ["keydrop: no clipboard command is known on win32; use --prompt"]);
+  assert.deepEqual(system.calls, []);
 });
 
 test("the Bitwarden notes say where the key is set, when it was stored and when it expires", async () => {
