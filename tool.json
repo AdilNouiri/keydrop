@@ -1,5 +1,7 @@
 {
   "name": "keydrop",
+  "category": "cli",
+  "order": 50,
   "summary": "Stores a new API key in Bitwarden, then sets it as a variable or secret on Railway, Vercel or Cloudflare Pages, in one command that never prints the key.",
   "runs": "On the machine, as the `keydrop` command installed with `npm link`, in a shell where the Bitwarden vault is unlocked",
   "details": [
