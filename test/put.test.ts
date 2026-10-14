@@ -502,6 +502,34 @@ test("--expires prints an entry in the expiry-watch format", async () => {
   );
 });
 
+test("the notes and the expiry-watch entry give the day in the local time zone", () => {
+  const cases = [
+    // 01:30 on 2 November in Bangkok (UTC+7), while it is still 1 November in UTC.
+    { zone: "Asia/Bangkok", now: new Date("2026-11-01T18:30:00Z"), day: "2026-11-02" },
+    // 23:30 on 1 November in Los Angeles (UTC-8), while it is already 2 November in UTC.
+    { zone: "America/Los_Angeles", now: new Date("2026-11-02T07:30:00Z"), day: "2026-11-01" },
+  ];
+  const previous = process.env.TZ;
+  try {
+    for (const { zone, now, day } of cases) {
+      process.env.TZ = zone;
+      assert.equal(
+        bitwardenNotes(options(), now),
+        `Stored by keydrop on ${day}.\nSet nowhere else: Bitwarden only.`,
+        zone,
+      );
+      assert.match(
+        expiryEntry({ ...options(), expires: "2027-11-01" }, now).where,
+        new RegExp(`^Stored by keydrop on ${day} in Bitwarden only\\.`),
+        zone,
+      );
+    }
+  } finally {
+    if (previous === undefined) Reflect.deleteProperty(process.env, "TZ");
+    else process.env.TZ = previous;
+  }
+});
+
 test("the expiry-watch entry ends a note without a period with one", () => {
   const entry = expiryEntry({ ...options("--note", "Read-only key"), expires: "2027-10-08" }, NOW);
   assert.equal(

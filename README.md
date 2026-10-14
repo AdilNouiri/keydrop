@@ -159,7 +159,7 @@ stops before writing anything, with exit code 2. Every `bw` command runs with
 | name | see below |
 | username | `NAME` |
 | password | the key |
-| notes | where the key is set, the storage date, the expiry date and the note |
+| notes | where the key is set, the storage date in the local time zone, the expiry date and the note |
 
 The item name is `NAME` alone when there is no target. Otherwise it is `NAME` followed, in
 parentheses, by the labels of the targets, sorted and separated by `; `. A label writes every
