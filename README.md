@@ -130,6 +130,13 @@ process started, and search them for the key, as typed and as base64. Another te
 platforms answer with errors that quote the key and a token, and checks that both are printed
 as `[redacted]`.
 
+keydrop cannot keep the key out of a clipboard history, such as Maccy on macOS. The history
+records the key when you copy it, before keydrop starts, and keydrop clearing the clipboard
+does not remove it from there. With Maccy, Option+Shift-click its menu bar icon just before
+you copy the key: Maccy then ignores that one copy. Option-click pauses it until the next
+Option-click. A key that Maccy already recorded is removed by selecting it in the history and
+pressing Option+Delete.
+
 ## Bitwarden
 
 ### Unlocking the vault
@@ -159,7 +166,7 @@ stops before writing anything, with exit code 2. Every `bw` command runs with
 | name | see below |
 | username | `NAME` |
 | password | the key |
-| notes | where the key is set, the storage date, the expiry date and the note |
+| notes | where the key is set, the storage date in the local time zone, the expiry date and the note |
 
 The item name is `NAME` alone when there is no target. Otherwise it is `NAME` followed, in
 parentheses, by the labels of the targets, sorted and separated by `; `. A label writes every
@@ -309,7 +316,8 @@ cron-jobs; add the entry there by hand.
    the exact name from the table, and add the id items it needs (Railway workspace id with a
    workspace token, Vercel team id with a Full Account token and a team's project, Cloudflare
    account id). Then run `bw sync`.
-3. Copy the new key, and check the plan:
+3. Copy the new key, without letting a clipboard history record it (see
+   [Keeping the key secret](#keeping-the-key-secret)), and check the plan:
    `keydrop put EXAMPLE_KEY --railway example-project/api --dry-run`. Read the item name, the
    resolved targets and the key's length.
 4. Run the same command without `--dry-run`. Every line must say `ok`; the clipboard is then
@@ -384,6 +392,11 @@ on every pull request, through the shared `node-check.yml` workflow of the
   secrets set before a deployment: https://developers.cloudflare.com/pages/functions/bindings/ .
 - The expiry-watch format: `jobs/expiry-watch/README.md` and `jobs/expiry-watch/config.json` of
   the cron-jobs repository.
+- Maccy, read on 2026-10-15: Option+Shift-click ignores the next copy only, Option-click
+  ignores every copy until the next Option-click, Option+Delete removes a history item:
+  https://github.com/p0deje/Maccy (README, "Usage" and "Ignore Copied Items"); a copy made
+  while Maccy ignores copies is never recorded later: `Maccy/Clipboard.swift` in the same
+  repository.
 
 ## Unverified
 

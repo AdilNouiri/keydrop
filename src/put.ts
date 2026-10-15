@@ -36,7 +36,9 @@ export interface ExpiryEntry {
 const NOTHING_WRITTEN = "Nothing was written: no destination has the new value.";
 
 function day(now: Date): string {
-  return now.toISOString().slice(0, 10);
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const date = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${date}`;
 }
 
 function messageOf(error: unknown): string {
