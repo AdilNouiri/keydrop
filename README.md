@@ -352,8 +352,8 @@ test/fakes.ts        fake bw, clipboard tools and fetch used by the tests
 ```
 
 The tests use `node:test` with fakes for the clipboard, `bw` and `fetch`; they need neither `bw`
-nor the network. `.github/workflows/ci.yml` runs `npm run check` once per pull request that
-is ready for review (drafts run nothing, and documentation-only changes are skipped), through the shared `node-check.yml` workflow of the
+nor the network. `.github/workflows/ci.yml` runs `npm run check` once per pull request, on a draft only with the label `ci`
+(and documentation-only changes are skipped), through the shared `node-check.yml` workflow of the
 `AdilNouiri/.github` repository.
 
 ## Sources (read on 2026-10-09)
