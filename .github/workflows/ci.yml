@@ -8,8 +8,8 @@ on:
 
 jobs:
   check:
-    if: github.event_name != 'pull_request' || ((github.event.action != 'labeled' || github.event.label.name == 'ci') && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci')) && !(github.event.action == 'ready_for_review' && contains(github.event.pull_request.labels.*.name, 'ci')))
-    concurrency:
-      group: ${{ github.workflow }}-${{ github.ref }}
-      cancel-in-progress: true
-    uses: AdilNouiri/.github/.github/workflows/node-check.yml@main
+    permissions:
+      actions: read
+      contents: read
+      packages: read
+    uses: AdilNouiri/.github/.github/workflows/node-check.yml@ci/check-copy-mode
