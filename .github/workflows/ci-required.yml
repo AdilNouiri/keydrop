@@ -1,0 +1,14 @@
+name: CI required
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
+  workflow_dispatch:
+
+jobs:
+  check:
+    permissions:
+      actions: read
+      contents: read
+      packages: read
+    uses: AdilNouiri/.github/.github/workflows/node-check.yml@fix/node-check-caller-permissions

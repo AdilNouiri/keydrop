@@ -12,4 +12,4 @@ jobs:
     concurrency:
       group: ${{ github.workflow }}-${{ github.ref }}
       cancel-in-progress: true
-    uses: AdilNouiri/.github/.github/workflows/node-check.yml@main
+    uses: AdilNouiri/.github/.github/workflows/node-check.yml@fix/node-check-caller-permissions
