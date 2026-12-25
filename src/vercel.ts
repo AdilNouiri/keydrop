@@ -39,11 +39,12 @@ export async function setVercelVariable(
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   const body = (await readJson(response)) as
-    | { error?: VercelError; failed?: { error?: VercelError }[] }
+    | { created?: unknown; error?: VercelError; failed?: { error?: VercelError }[] }
     | undefined;
   if (!response.ok) throw new Error(`Vercel: HTTP ${response.status}, ${describe(body?.error)}`);
   const failed = body?.failed ?? [];
   if (failed.length > 0) {
     throw new Error(`Vercel: ${failed.map((entry) => describe(entry.error)).join("; ")}`);
   }
+  if (!body?.created) throw new Error("Vercel: the response does not confirm the variable");
 }

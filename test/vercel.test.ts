@@ -33,7 +33,7 @@ test("one POST to /v10/projects/{idOrName}/env with upsert, a sensitive type and
 });
 
 test("a team id is passed as the teamId query parameter", async () => {
-  const { requests, doFetch } = fakeFetch(() => json({ failed: [] }, 201));
+  const { requests, doFetch } = fakeFetch(() => json({ created: {}, failed: [] }, 201));
   await setVercelVariable(
     doFetch,
     { token: "t", teamId: "team_example" },
@@ -55,6 +55,16 @@ test("an HTTP error reports Vercel's error code and message", async () => {
     setVercelVariable(doFetch, { token: "t" }, parseVercel("example-site"), "K", VALUE),
     /^Error: Vercel: HTTP 403, forbidden: Not authorized$/,
   );
+});
+
+test("a success status that does not confirm the variable is a failure", async () => {
+  for (const response of [() => json({}, 200), () => new Response("<html></html>")]) {
+    const { doFetch } = fakeFetch(response);
+    await assert.rejects(
+      setVercelVariable(doFetch, { token: "t" }, parseVercel("example-site"), "K", VALUE),
+      /^Error: Vercel: the response does not confirm the variable$/,
+    );
+  }
 });
 
 test("a 201 with failed entries is a failure", async () => {
