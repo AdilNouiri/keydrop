@@ -26,7 +26,7 @@ export interface PutDeps {
   err: (text: string) => void;
 }
 
-/** The entry format of the expiry-watch job: what expires, when, and where to act. */
+/** The entry a reminder job can read: what expires, when, and where to act. */
 export interface ExpiryEntry {
   name: string;
   expires: string;
@@ -240,7 +240,7 @@ async function put(
 
   if (options.expires !== undefined) {
     const entry = expiryEntry({ ...options, expires: options.expires }, deps.now);
-    out(`expiry-watch entry, for "items" in jobs/expiry-watch/config.json of cron-jobs:`);
+    out(`expiry-watch entry, for a reminder job of your own:`);
     out(JSON.stringify(entry, null, 2));
   }
 
