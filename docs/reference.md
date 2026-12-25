@@ -174,8 +174,7 @@ The narrowest token each platform offers for this job:
   `variableUpsert`, shared variables without `serviceId`, `skipDeploys`:
   https://docs.railway.com/integrations/api/manage-variables ; shared variables and
   `${{shared.NAME}}`: https://docs.railway.com/variables ; `me { workspaces }`:
-  https://docs.railway.com/integrations/oauth/fetching-workspaces-or-projects . Read from their
-  sources in https://github.com/railwayapp/docs (`content/docs/`).
+  https://docs.railway.com/integrations/oauth/fetching-workspaces-or-projects .
 - Vercel environment variables API (path, `upsert`, `teamId`, `type`, `target`, the `failed`
   array): https://vercel.com/docs/rest-api/reference/endpoints/projects/create-one-or-more-environment-variables
   and its OpenAPI description, https://openapi.vercel.sh/ ; Secret and sensitive variables,
@@ -199,8 +198,8 @@ The narrowest token each platform offers for this job:
 
 ## Unverified
 
-None of these is confirmed by the documentation. Each is also marked `UNVERIFIED` in the code
-where it matters.
+None of these is confirmed by the documentation. Some are also marked `UNVERIFIED` in the
+code, where they matter.
 
 - **Railway**: the docs list a workspace's projects with `workspaceId`, and the personal
   account's without it, but do not say which form a workspace token needs; keydrop sends the
@@ -218,7 +217,8 @@ where it matters.
   `wrangler pages secret put` relies on it.
 - **Bitwarden**: whether the old password appears once or twice in the history after
   `bw edit item`, on the CLI's code path that rebuilds the history itself.
-- **Clipboard**: `pbpaste`, `pbcopy`, `wl-paste`, `wl-copy` and `xclip` are only run through
-  fakes in the tests; the flags come from their help text.
-- **Platforms**: no request was sent to Railway, Vercel or Cloudflare, and no real vault was
-  used. The request shapes are checked against the documentation only.
+- **Clipboard**: `wl-paste`, `wl-copy` and `xclip` are only run through fakes in the tests; the
+  flags come from their help text. `pbpaste` and `pbcopy` are used for real.
+- **Platforms**: no request was sent to Vercel or Cloudflare, nor to Railway for a shared
+  variable. Those request shapes are checked against the documentation only. A Bitwarden vault
+  and Railway service variables are used for real.

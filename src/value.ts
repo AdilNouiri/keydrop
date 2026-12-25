@@ -68,6 +68,7 @@ export interface PromptInput {
 /**
  * Reads one line from the terminal in raw mode, so nothing typed or pasted is echoed.
  * Enter ends the line, Backspace removes the last character, Ctrl-C cancels.
+ * A paste of several lines is refused: keeping its first line only would store a truncated key.
  */
 export function promptHidden(
   question: string,
@@ -87,10 +88,12 @@ export function promptHidden(
       output.write("\n");
     };
     const onData = (chunk: string) => {
-      for (const char of chunk) {
+      const chars = Array.from(chunk);
+      for (const [index, char] of chars.entries()) {
         if (char === "\r" || char === "\n") {
           finish();
-          resolve(value);
+          if (chars.slice(index).join("").trim() === "") resolve(value);
+          else reject(new Error("--prompt takes one line; copy a key of several lines instead"));
           return;
         }
         if (char === "\u0003") {

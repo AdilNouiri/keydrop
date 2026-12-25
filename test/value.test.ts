@@ -108,6 +108,19 @@ test("the hidden prompt reads in raw mode, echoes nothing and handles Backspace"
   assert.equal(terminal.listenerCount("data"), 0);
 });
 
+test("the prompt refuses a paste of several lines and accepts a trailing newline", async () => {
+  const several = new FakeTerminal();
+  const refused = promptHidden("? ", several, capture().output);
+  several.emit("data", "first line\nsecond line\n");
+  await assert.rejects(refused, /takes one line/);
+  assert.deepEqual(several.rawModes, [true, false]);
+
+  const one = new FakeTerminal();
+  const accepted = promptHidden("? ", one, capture().output);
+  one.emit("data", "only line\r\n");
+  assert.equal(await accepted, "only line");
+});
+
 test("Ctrl-C cancels the prompt and restores the terminal", async () => {
   const terminal = new FakeTerminal();
   const answer = promptHidden("? ", terminal, capture().output);

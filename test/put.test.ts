@@ -239,6 +239,16 @@ test("a locked vault stops before any write and says what to run", async () => {
   }
 });
 
+test("the command to run again quotes a name the shell would expand", () => {
+  const entry = expiryEntry(
+    { ...options("--railway", "a$(id)'b/api@production"), expires: "2027-01-01" },
+    NOW,
+  );
+  assert.ok(
+    JSON.stringify(entry).includes(JSON.stringify("'a$(id)'\\''b/api@production'").slice(1, -1)),
+  );
+});
+
 test("a Bitwarden failure sets no target", async () => {
   for (const failing of ["sync", "create item"]) {
     const system = systemWithCredentials();
@@ -255,7 +265,11 @@ test("a Bitwarden failure sets no target", async () => {
       [...out, ...err].some((line) => line.includes(`bw ${failing}: Request failed.`)),
       failing,
     );
-    assert.match(err.join("\n"), /Nothing was written: no destination has the new value\./);
+    assert.match(
+      err.join("\n"),
+      failing === "sync" ? /Nothing was written/ : /it may already hold the new value/,
+      failing,
+    );
     assert.equal(system.clipboard, `${VALUE}\n`, "the key stays in the clipboard");
     assertNoLeak(system, out, err);
   }

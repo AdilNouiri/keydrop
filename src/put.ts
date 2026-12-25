@@ -47,7 +47,7 @@ function messageOf(error: unknown): string {
 }
 
 function shellWord(word: string): string {
-  return /^[\w@%+=:,./-]+$/.test(word) ? word : JSON.stringify(word);
+  return /^[\w@%+=:,./-]+$/.test(word) ? word : `'${word.replaceAll("'", "'\\''")}'`;
 }
 
 function flag(target: Target): string {
@@ -220,7 +220,9 @@ async function put(
     out(`bitwarden: ok, ${result} "${item}" in the folder "${FOLDER}"`);
   } catch (error) {
     out(`bitwarden: error: ${messageOf(error)}`);
-    err(`Bitwarden failed, so no target was set. ${NOTHING_WRITTEN}`);
+    err(
+      `Bitwarden failed, so no target was set. Check "${item}" in Bitwarden: it may already hold the new value.`,
+    );
     return 1;
   }
 

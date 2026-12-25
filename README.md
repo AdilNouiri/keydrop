@@ -8,8 +8,9 @@ puts it in a command line and never writes it to a file.
 No runtime dependency: Node.js 24 or later runs the TypeScript files directly. TypeScript and
 Biome are only development dependencies.
 
-**Status**: early version. The platform requests are checked against the official documentation
-and by tests with fakes, not yet against the real services: read
+**Status**: early version. Used for real on macOS with a Bitwarden vault and Railway service
+variables. Vercel, Cloudflare Pages, Railway shared variables and the Linux clipboard tools are
+only checked against the official documentation and by tests with fakes: read
 [Unverified](docs/reference.md#unverified) and start with `--dry-run`.
 
 ## Install
@@ -118,7 +119,7 @@ The key is still in the clipboard.
 
 ## Keeping the key secret
 
-- keydrop never prints the key. A dry run shows its length only. Every line keydrop prints
+- keydrop never prints the key. A dry run shows its length only. Every line of a run
   goes through one function that replaces the key and the platform tokens with `[redacted]`,
   in case a platform's error message quotes the request.
 - The key never appears in a command line, where other users of the machine could read it in
@@ -206,7 +207,7 @@ test/fakes.ts        fake bw, clipboard tools and fetch used by the tests
 ```
 
 The tests use `node:test` with fakes for the clipboard, `bw` and `fetch`; they need neither `bw`
-nor the network. `.github/workflows/ci.yml` runs `npm run check` once per pull request, on a
+nor the network. `.github/workflows/ci.yml` runs `npm run check` on pull requests, on a
 draft only with the label `ci`; documentation-only changes are skipped.
 
 ## License
